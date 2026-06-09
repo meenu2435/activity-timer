@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity Reminder Timer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: url('https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1600&q=80') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.45);
+            border-radius: 28px;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.16);
+            padding: 32px;
+            max-width: 620px;
+            width: 100%;
+            border: 1px solid rgba(102, 126, 234, 0.14);
+            backdrop-filter: blur(20px);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2b2f4c;
+            margin-bottom: 28px;
+            font-size: 32px;
+        }
+
+        .module {
+            background: rgba(255, 255, 255, 0.35);
+            border-radius: 20px;
+            border: 1px solid rgba(238, 242, 255, 0.45);
+            padding: 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.08);
+            backdrop-filter: blur(14px);
+        }
+
+        .module-header {
+            margin-bottom: 16px;
+        }
+
+        .module-header h2 {
+            margin: 0 0 8px;
+            font-size: 20px;
+            color: #2b2f4c;
+        }
+
+        .module-header p {
+            margin: 0;
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .module-body {
+            display: grid;
+            gap: 18px;
+        }
+
+        .history-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .history-nav {
+            display: flex;
+            gap: 8px;
+        }
+
+        .history-nav button {
+            flex: 0 0 auto;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: rgba(102, 126, 234, 0.12);
+            color: #2b2f4c;
+        }
+
+        .history-nav button:hover {
+            background: rgba(102, 126, 234, 0.2);
+        }
+
+        .history-month {
+            font-weight: 700;
+            color: #2b2f4c;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .calendar-weekday,
+        .calendar-day {
+            border-radius: 14px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.42);
+            border: 1px solid rgba(238, 242, 255, 0.65);
+        }
+
+        .calendar-weekday {
+            text-align: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .calendar-day {
+            min-height: 108px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .calendar-day.empty {
+            background: rgba(255, 255, 255, 0.14);
+            border-style: dashed;
+        }
+
+        .calendar-day.today {
+            border-color: rgba(102, 126, 234, 0.5);
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.12) inset;
+        }
+
+        .calendar-date {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            color: #2b2f4c;
+        }
+
+        .calendar-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            background: #667eea;
+            flex: 0 0 auto;
+        }
+
+        .calendar-events {
+            display: grid;
+            gap: 6px;
+            font-size: 12px;
+            color: #374151;
+        }
+
+        .calendar-event {
+            background: rgba(102, 126, 234, 0.1);
+            border-left: 3px solid #667eea;
+            border-radius: 10px;
+            padding: 8px 10px;
+            line-height: 1.35;
+        }
+
+        .history-list {
+            display: grid;
+            gap: 10px;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            background: rgba(249, 249, 249, 0.52);
+            padding: 14px 15px;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .history-meta {
+            flex: 1;
+        }
+
+        .history-task {
+            font-weight: 700;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .history-datetime {
+            margin-top: 4px;
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .history-actions {
+            flex: 0 0 auto;
+        }
+
+        .history-empty {
+            text-align: center;
+            color: #9ca3af;
+            padding: 22px 12px;
+        }
+
+        .input-group {
+            margin-bottom: 0;
+        }
+
+        .duration-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .duration-group input,
+        .duration-group select {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4b5563;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid rgba(209, 213, 219, 0.8);
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            background: rgba(248, 250, 252, 0.55);
+            color: #1f2937;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.12);
+            background: rgba(255, 255, 255, 0.75);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 0;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-start {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-start:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-stop {
+            background: #ef5350;
+            color: white;
+            display: none;
+        }
+
+        .btn-stop:hover {
+            background: #e53935;
+            transform: translateY(-2px);
+        }
+
+        .btn-stop.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .timer-display {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(245, 245, 245, 0.6);
+            border-radius: 12px;
+            display: none;
+        }
+
+        .timer-display.active {
+            display: block;
+        }
+
+        .timer-text {
+            font-size: 48px;
+            font-weight: bold;
+            color: #667eea;
+            font-family: 'Courier New', monospace;
+        }
+
+        .timer-activity {
+            font-size: 14px;
+            color: #999;
+            margin-top: 10px;
+        }
+
+        .reminders-list {
+            margin-top: 30px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .reminder-item {
+            background: rgba(249, 249, 249, 0.52);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .reminder-info {
+            flex: 1;
+        }
+
+        .reminder-activity {
+            font-weight: 600;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .reminder-time {
+            font-size: 13px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .btn-delete {
+            background: #ef5350;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .btn-delete:hover {
+            background: #e53935;
+        }
+
+        .no-reminders {
+            text-align: center;
+            color: #bbb;
+            padding: 20px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .timer-text {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+            <h1>⏱️ Activity Reminder</h1>
+
+            <div class="module">
+                <div class="module-header">
+                    <h2>Create a reminder</h2>
+                    <p>Select an activity, choose a duration, and start a timer that keeps you focused.</p>
+                </div>
+                <div class="module-body">
+                    <div class="input-group">
+                        <label for="activity">What are you doing?</label>
+                        <select id="activity">
+                            <option value="">Select an activity</option>
+                            <option value="Playing">🎮 Playing</option>
+                            <option value="Watching">👀 Watching</option>
+                            <option value="Using">💻 Using</option>
+                            <option value="Reading">📚 Reading</option>
+                            <option value="Studying">🎓 Studying</option>
+                            <option value="Working">💼 Working</option>
+                            <option value="Custom">✏️ Custom</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group" id="customInput" style="display: none;">
+                        <label for="customActivity">Activity Name</label>
+                        <input type="text" id="customActivity" placeholder="Enter activity name">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="duration">Duration</label>
+                        <div class="duration-group">
+                            <input type="number" id="duration" placeholder="Enter time" min="1" value="30">
+                            <select id="durationUnit">
+                                <option value="minutes" selected>Minutes</option>
+                                <option value="hours">Hours</option>
+                                <option value="days">Days</option>
+                                <option value="seconds">Seconds</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn-start" id="startBtn">Start Timer</button>
+                        <button class="btn-stop" id="stopBtn">Stop Timer</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="module">
+                <div class="module-header">
+                    <h2>Active timer</h2>
+                    <p>Track your current session and pause it whenever you need.</p>
+                </div>
+                <div class="module-body">
+                    <div class="timer-display" id="timerDisplay">
+                        <div class="timer-text" id="timerText">00:00</div>
+                        <div class="timer-activity" id="currentActivity"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="module">
+                <div class="module-header">
+                    <h2>Reminder list</h2>
+                    <p>Manage active reminders and remove any completed or outdated items.</p>
+                </div>
+                <div class="module-body">
+                    <div class="reminders-list" id="remindersList">
+                        <div class="no-reminders">No active reminders</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="module">
+                <div class="module-header">
+                    <h2>Usage calendar</h2>
+                    <p>Review your app usage by date, time, and task name.</p>
+                </div>
+                <div class="module-body">
+                    <div class="history-toolbar">
+                        <div class="history-month" id="historyMonthLabel"></div>
+                        <div class="history-nav">
+                            <button id="prevMonthBtn" type="button">Previous</button>
+                            <button id="nextMonthBtn" type="button">Next</button>
+                        </div>
+                    </div>
+                    <div class="calendar-grid" id="usageCalendar"></div>
+                </div>
+            </div>
+
+            <div class="module">
+                <div class="module-header">
+                    <h2>Usage history</h2>
+                    <p>Every timer start is saved with the exact date, time, and task name.</p>
+                </div>
+                <div class="module-body">
+                    <div class="history-list" id="usageHistoryList"></div>
+                </div>
+            </div>
+        </div>
+    <script>
+        let timerInterval = null;
+        let timeRemaining = 0;
+        let currentActivityName = '';
+        let reminders = [];
+        let usageHistory = JSON.parse(localStorage.getItem('usageHistory') || '[]');
+        let calendarMonthOffset = 0;
+
+        const activitySelect = document.getElementById('activity');
+        const customInput = document.getElementById('customInput');
+        const customActivityInput = document.getElementById('customActivity');
+        const durationInput = document.getElementById('duration');
+        const durationUnitSelect = document.getElementById('durationUnit');
+        const durationLabel = document.querySelector('label[for="duration"]');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const timerText = document.getElementById('timerText');
+        const currentActivityDisplay = document.getElementById('currentActivity');
+        const remindersList = document.getElementById('remindersList');
+        const usageCalendar = document.getElementById('usageCalendar');
+        const usageHistoryList = document.getElementById('usageHistoryList');
+        const historyMonthLabel = document.getElementById('historyMonthLabel');
+        const prevMonthBtn = document.getElementById('prevMonthBtn');
+        const nextMonthBtn = document.getElementById('nextMonthBtn');
+
+        const weekdayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+        // Show/hide custom activity input
+        activitySelect.addEventListener('change', function() {
+            if (this.value === 'Custom') {
+                customInput.style.display = 'block';
+                customActivityInput.focus();
+            } else {
+                customInput.style.display = 'none';
+            }
+        });
+
+        durationUnitSelect.addEventListener('change', function() {
+            const unit = this.value;
+            const labelText = unit.charAt(0).toUpperCase() + unit.slice(1);
+            durationLabel.textContent = `Duration (${labelText})`;
+            durationInput.placeholder = `Enter time in ${unit}`;
+        });
+
+        prevMonthBtn.addEventListener('click', function() {
+            calendarMonthOffset--;
+            renderUsageCalendar();
+        });
+
+        nextMonthBtn.addEventListener('click', function() {
+            calendarMonthOffset++;
+            renderUsageCalendar();
+        });
+
+        // Start timer
+        startBtn.addEventListener('click', function() {
+            const durationValue = parseFloat(durationInput.value);
+            const durationUnit = durationUnitSelect.value;
+            let activity = activitySelect.value;
+
+            if (activity === 'Custom') {
+                activity = customActivityInput.value;
+            }
+
+            if (!activity || !durationValue || durationValue <= 0) {
+                alert('Please select an activity and enter a valid duration');
+                return;
+            }
+
+            currentActivityName = activity;
+            timeRemaining = convertToSeconds(durationValue, durationUnit);
+
+            startBtn.style.display = 'none';
+            stopBtn.classList.add('active');
+            timerDisplay.classList.add('active');
+            currentActivityDisplay.textContent = `Activity: ${activity}`;
+
+            addUsageHistory(activity, new Date());
+            addReminder(activity, durationValue, durationUnit);
+            startTimerInterval();
+        });
+
+        // Stop timer
+        stopBtn.addEventListener('click', function() {
+            clearInterval(timerInterval);
+            startBtn.style.display = 'block';
+            stopBtn.classList.remove('active');
+            timerDisplay.classList.remove('active');
+            timeRemaining = 0;
+            activitySelect.value = '';
+            customInput.style.display = 'none';
+            customActivityInput.value = '';
+        });
+
+        // Timer interval
+        function startTimerInterval() {
+            timerInterval = setInterval(function() {
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    finishTimer();
+                    return;
+                }
+
+                timeRemaining--;
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        // Update timer display
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            timerText.textContent = 
+                `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        function convertToSeconds(value, unit) {
+            switch (unit) {
+                case 'days':
+                    return Math.round(value * 86400);
+                case 'hours':
+                    return Math.round(value * 3600);
+                case 'minutes':
+                    return Math.round(value * 60);
+                case 'seconds':
+                    return Math.round(value);
+                default:
+                    return Math.round(value * 60);
+            }
+        }
+
+        function formatDurationLabel(value, unit) {
+            const base = unit === 'seconds' ? 'second'
+                : unit === 'minutes' ? 'minute'
+                : unit === 'hours' ? 'hour'
+                : 'day';
+            const plural = Math.abs(value) === 1 ? base : `${base}s`;
+            return `${value} ${plural}`;
+        }
+
+        // Finish timer
+        function finishTimer() {
+            resetReminderForm();
+            alert(`⏰ Time's up! You've finished ${currentActivityName}!`);
+            startBtn.style.display = 'block';
+            stopBtn.classList.remove('active');
+            timerDisplay.classList.remove('active');
+        }
+
+        function resetReminderForm() {
+            activitySelect.value = '';
+            customInput.style.display = 'none';
+            customActivityInput.value = '';
+            durationInput.value = '30';
+            durationUnitSelect.value = 'minutes';
+            durationLabel.textContent = 'Duration';
+            durationInput.placeholder = 'Enter time';
+        }
+
+        // Add reminder to list
+        function addReminder(activity, duration, unit) {
+            const reminder = {
+                id: Date.now(),
+                activity: activity,
+                duration: duration,
+                unit: unit,
+                time: new Date().toLocaleTimeString()
+            };
+
+            reminders.push(reminder);
+            updateRemindersList();
+        }
+
+        function addUsageHistory(taskName, startedAt) {
+            const entry = {
+                id: Date.now(),
+                taskName: taskName,
+                startedAt: startedAt.toISOString()
+            };
+
+            usageHistory.unshift(entry);
+            localStorage.setItem('usageHistory', JSON.stringify(usageHistory));
+            renderUsageCalendar();
+            renderUsageHistory();
+        }
+
+        function getMonthKey(date) {
+            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function formatDateTime(date) {
+            return new Intl.DateTimeFormat('en-US', {
+                dateStyle: 'medium',
+                timeStyle: 'short'
+            }).format(date);
+        }
+
+        function getVisibleMonthDate() {
+            const date = new Date();
+            date.setDate(1);
+            date.setMonth(date.getMonth() + calendarMonthOffset);
+            return date;
+        }
+
+        function renderUsageCalendar() {
+            const visibleMonth = getVisibleMonthDate();
+            const year = visibleMonth.getFullYear();
+            const month = visibleMonth.getMonth();
+            const monthLabel = visibleMonth.toLocaleDateString('en-US', {
+                month: 'long',
+                year: 'numeric'
+            });
+
+            historyMonthLabel.textContent = monthLabel;
+            usageCalendar.innerHTML = weekdayLabels.map(day => `<div class="calendar-weekday">${day}</div>`).join('');
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const visibleMonthKey = getMonthKey(visibleMonth);
+            const monthEntries = usageHistory.filter(entry => entry.startedAt.slice(0, 7) === visibleMonthKey);
+
+            for (let i = 0; i < firstDay; i++) {
+                usageCalendar.innerHTML += '<div class="calendar-day empty"></div>';
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const dayEntries = monthEntries.filter(entry => entry.startedAt.slice(0, 10) === dayKey);
+                const isToday = dayKey === new Date().toISOString().slice(0, 10);
+                const previewEntries = dayEntries.slice(0, 2).map(entry => {
+                    const entryDate = new Date(entry.startedAt);
+                    return `<div class="calendar-event"><strong>${entry.taskName}</strong><br>${entryDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>`;
+                }).join('');
+                const extraCount = dayEntries.length > 2 ? `<div class="calendar-event">+${dayEntries.length - 2} more</div>` : '';
+
+                usageCalendar.innerHTML += `
+                    <div class="calendar-day ${isToday ? 'today' : ''}">
+                        <div class="calendar-date">
+                            <span>${day}</span>
+                            ${dayEntries.length ? '<span class="calendar-dot"></span>' : ''}
+                        </div>
+                        <div class="calendar-events">
+                            ${previewEntries || '<div class="history-empty" style="padding: 8px 0;">No usage</div>'}
+                            ${extraCount}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderUsageHistory() {
+            if (usageHistory.length === 0) {
+                usageHistoryList.innerHTML = '<div class="history-empty">No app usage recorded yet.</div>';
+                return;
+            }
+
+            usageHistoryList.innerHTML = usageHistory.map(entry => {
+                const startedAt = new Date(entry.startedAt);
+                return `
+                    <div class="history-item">
+                        <div class="history-meta">
+                            <div class="history-task">${entry.taskName}</div>
+                            <div class="history-datetime">${formatDateTime(startedAt)}</div>
+                        </div>
+                        <div class="history-actions">
+                            <button class="btn-delete" type="button" onclick="deleteUsageHistory(${entry.id})">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Update reminders list display
+        function updateRemindersList() {
+            if (reminders.length === 0) {
+                remindersList.innerHTML = '<div class="no-reminders">No active reminders</div>';
+                return;
+            }
+
+            remindersList.innerHTML = reminders.map(reminder => `
+                <div class="reminder-item">
+                    <div class="reminder-info">
+                        <div class="reminder-activity">${reminder.activity}</div>
+                        <div class="reminder-time">Started at ${reminder.time} • Duration: ${formatDurationLabel(reminder.duration, reminder.unit)}</div>
+                    </div>
+                    <button class="btn-delete" onclick="deleteReminder(${reminder.id})">Delete</button>
+                </div>
+            `).join('');
+        }
+
+        // Delete reminder
+        window.deleteReminder = function(id) {
+            reminders = reminders.filter(r => r.id !== id);
+            updateRemindersList();
+        };
+
+        window.deleteUsageHistory = function(id) {
+            usageHistory = usageHistory.filter(entry => entry.id !== id);
+            localStorage.setItem('usageHistory', JSON.stringify(usageHistory));
+            renderUsageCalendar();
+            renderUsageHistory();
+        };
+
+        renderUsageCalendar();
+        renderUsageHistory();
+    </script>
+</body>
+</html>
+
+
